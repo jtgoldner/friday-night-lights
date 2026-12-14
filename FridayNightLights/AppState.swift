@@ -89,6 +89,7 @@ class AppState: ObservableObject {
                     self.lastCandleDate = result.mostRecentCandle ?? result.upcoming.first?.date
                     self.currentShabbatEnd = result.currentShabbatEnd
                     self.isLoading = false
+                    self.syncLiveActivity()
                 }
                 await NotificationScheduler.scheduleNotifications(
                     for: result.upcoming,
@@ -102,6 +103,16 @@ class AppState: ObservableObject {
                 }
             }
         }
+    }
+
+    /// Starts the silent candle-lighting countdown when the alert window opens,
+    /// and ends it once candle lighting has passed. Safe to call repeatedly.
+    func syncLiveActivity() {
+        LiveActivityManager.sync(
+            candleDate: nextCandleLighting?.date,
+            minutesBefore: minutesBefore,
+            formattedTime: nextCandleLighting?.formattedTime
+        )
     }
 
     /// Compares the device's current time zone against the last known one.
@@ -138,5 +149,6 @@ class AppState: ObservableObject {
         lastCandleDate = nil
         currentShabbatEnd = nil
         NotificationScheduler.cancelAll()
+        LiveActivityManager.endAll()
     }
 }

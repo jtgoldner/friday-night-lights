@@ -85,12 +85,14 @@ struct HomeView: View {
         }
         .onReceive(minuteTimer) { _ in
             clockTick = Date()
+            appState.syncLiveActivity()
         }
         .onChange(of: scenePhase) { newPhase in
             if newPhase == .active {
                 clockTick = Date()
                 appState.refreshAndSchedule()
                 appState.checkForTimeZoneChange()
+                appState.syncLiveActivity()
             }
         }
         .sheet(isPresented: $showSettings) {
